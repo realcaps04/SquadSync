@@ -1,25 +1,18 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, SlidersHorizontal, BanIcon, CheckCircle2, Plus, Trash2, X, Users } from 'lucide-react';
+import { Search, BanIcon, CheckCircle2, Plus, Trash2, X, Users } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
-import Badge, { CLAN_COLORS } from '../components/Badge';
-
-const CLANS = ['Nova', 'Eclipse', 'Phantom', 'Titan', 'Void', 'Specter', 'Apex', 'Nexus', 'Storm', 'Blaze', 'Cipher', 'Zenith'];
-const CLAN_FILTER = ['All', ...CLANS];
+import Badge from '../components/Badge';
 
 export default function Players() {
   const { players, excludePlayer, addTeam, deleteTeam } = useTournament();
 
   const [search, setSearch]       = useState('');
-  const [clanF, setClanF]         = useState('All');
   const [showModal, setShowModal] = useState(false);
 
   const filtered = useMemo(() => players.filter(p => {
-    return (
-      p.team.toLowerCase().includes(search.toLowerCase()) &&
-      (clanF === 'All' || p.clan === clanF)
-    );
-  }), [players, search, clanF]);
+    return p.team.toLowerCase().includes(search.toLowerCase());
+  }), [players, search]);
 
   const available = players.filter(p => !p.selected && !p.excluded).length;
   const selected  = players.filter(p => p.selected).length;
@@ -106,9 +99,6 @@ export default function Players() {
             onBlur={e  => e.target.style.borderColor = 'var(--border-subtle)'}
           />
         </div>
-
-        <SlidersHorizontal size={12} style={{ color: 'var(--text-dim)' }} />
-        <FilterSelect label="Clan" value={clanF} options={CLAN_FILTER} onChange={setClanF} />
 
         <div className="ml-auto">
           <span className="label-tag" style={{ color: 'var(--text-dim)', fontSize: '0.52rem' }}>
@@ -649,29 +639,5 @@ function AddTeamModal({ onClose, onAdd }) {
         )}
       </AnimatePresence>
     </>
-  );
-}
-
-function FilterSelect({ label, value, options, onChange }) {
-  return (
-    <select
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 3,
-        padding: '6px 10px',
-        color: value !== 'All' ? 'var(--text-primary)' : 'var(--text-dim)',
-        fontSize: '0.72rem', outline: 'none', cursor: 'pointer',
-        fontFamily: "'Orbitron', monospace", letterSpacing: '0.08em',
-      }}
-    >
-      {options.map(o => (
-        <option key={o} value={o} style={{ background: '#07080E' }}>
-          {o === 'All' ? 'ALL CLANS' : o}
-        </option>
-      ))}
-    </select>
   );
 }

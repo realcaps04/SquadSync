@@ -554,7 +554,7 @@ function DraftResults({ history }) {
                   <td style={{ padding: '10px 16px' }}>
                     <span className="font-display font-bold"
                       style={{ fontSize: '0.65rem', color: '#DC2626' }}>
-                      #{String(item.draftNumber).padStart(3, '0')}
+                      #{String(item.id).padStart(3, '0')}
                     </span>
                   </td>
                   {/* ROUND */}

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
 import { PLAYERS } from '../data/players';
 import { DEFAULT_RULES, SPIN_CONFIG, TOURNAMENT } from '../data/tournament';
 
@@ -160,6 +160,20 @@ const TournamentContext = createContext(null);
 
 export function TournamentProvider({ children }) {
   const [state, dispatch] = useReducer(tournamentReducer, initialState);
+
+  // Prevent page refresh when trying to reload
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = ''; // Required for modern browsers (Chrome, Firefox, Safari, Edge)
+      return ''; // Legacy support
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
 
   // ── Mock Selection Engine ──────────────────────────────────────────────────
   // Future: replace with API call to real selection engine
