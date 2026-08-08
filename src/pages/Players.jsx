@@ -416,7 +416,7 @@ function AddTeamModal({ onClose, onAdd }) {
                       {/* Team input */}
                       <input
                         type="text"
-                        placeholder="e.g. Alpha Esports"
+                        placeholder="e.g. TVAxCSK"
                         value={entry.team}
                         onChange={e => handleChangeRow(entry.id, 'team', e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
@@ -438,7 +438,7 @@ function AddTeamModal({ onClose, onAdd }) {
                       {/* Clan input */}
                       <input
                         type="text"
-                        placeholder="e.g. Eclipse"
+                        placeholder="e.g. TVA"
                         value={entry.clan}
                         onChange={e => handleChangeRow(entry.id, 'clan', e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }}
