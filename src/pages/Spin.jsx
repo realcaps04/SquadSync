@@ -26,6 +26,8 @@ export default function Spin() {
   const [isAutoRespinning, setIsAutoRespinning] = useState(false);
   const [forceWinnerId, setForceWinnerId] = useState(null);
   const [isShuffling, setIsShuffling] = useState(false);
+  const [isAutoDrafting, setIsAutoDrafting] = useState(false);
+  const [triggerNextSpin, setTriggerNextSpin] = useState(false);
 
   const groups = useMemo(() => {
     const arr = Array.from({ length: numGroups }, (_, i) => ({
@@ -47,6 +49,10 @@ export default function Spin() {
 
   const handleSpin = useCallback((isRetry = false) => {
     if (spinState !== 'ready' || availablePlayers.length === 0) return;
+
+    if (!isRetry) {
+      setIsAutoDrafting(true);
+    }
 
     // Calculate current group teams
     const currentGroupIdx = Math.floor(selectionHistory.length / teamsPerGroup);
@@ -117,13 +123,51 @@ export default function Spin() {
     }
   }, [forceWinnerId, spinState, handleSpin]);
 
+  // Auto start next spin inside the auto drafting loop
+  useEffect(() => {
+    if (triggerNextSpin && spinState === 'ready' && isAutoDrafting) {
+      setTriggerNextSpin(false);
+      handleSpin(true);
+    }
+  }, [triggerNextSpin, spinState, isAutoDrafting, handleSpin]);
+
+  // Auto-confirm selection after 2.0s countdown in auto draft mode
+  useEffect(() => {
+    if (spinState === 'complete' && pendingWinner && isAutoDrafting && !collisionText) {
+      const timer = setTimeout(() => {
+        handleConfirm();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [spinState, pendingWinner, isAutoDrafting, collisionText]);
+
   const handleConfirm = () => {
     confirmSelection();
     setIsShuffling(true);
+
+    const nextCount = selectionHistory.length + 1;
+    const isGroupFilled = nextCount % teamsPerGroup === 0;
+
     setTimeout(() => {
       shuffleTeams();
       setIsShuffling(false);
+
+      if (isAutoDrafting) {
+        if (isGroupFilled) {
+          setIsAutoDrafting(false);
+        } else {
+          setTriggerNextSpin(true);
+        }
+      }
     }, 1200);
+  };
+
+  const handleCancelAuto = () => {
+    setIsAutoDrafting(false);
+    setTriggerNextSpin(false);
+    setCollisionText('');
+    setIsAutoRespinning(false);
+    respin();
   };
 
   return (
@@ -181,7 +225,8 @@ export default function Spin() {
             currentRound={currentRound}
             selectionCount={selectionCount}
             onConfirm={handleConfirm}
-            onRespin={respin}
+            onRespin={handleCancelAuto}
+            isAutoDrafting={isAutoDrafting}
           />
         )}
       </AnimatePresence>

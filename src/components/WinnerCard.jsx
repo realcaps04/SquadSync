@@ -4,7 +4,7 @@ import { CheckCircle2, RotateCcw, Zap, Shield, X } from 'lucide-react';
 import Badge, { CLAN_COLORS } from './Badge';
 import Button from './Button';
 
-export default function WinnerCard({ winner, currentRound, selectionCount, onConfirm, onRespin }) {
+export default function WinnerCard({ winner, currentRound, selectionCount, onConfirm, onRespin, isAutoDrafting }) {
   const [phase, setPhase] = useState(0); // 0=blank 1=flash 2=content 3=ready
   const clanColor = CLAN_COLORS[winner?.clan] || '#DC2626';
 
@@ -226,7 +226,7 @@ export default function WinnerCard({ winner, currentRound, selectionCount, onCon
                 >
                   <button
                     onClick={onConfirm}
-                    className="flex-1 flex items-center justify-center gap-2.5 font-display font-bold"
+                    className="flex-1 flex items-center justify-center gap-2.5 font-display font-bold relative overflow-hidden"
                     style={{
                       padding: '14px 24px',
                       fontSize: '0.68rem',
@@ -243,7 +243,21 @@ export default function WinnerCard({ winner, currentRound, selectionCount, onCon
                     onMouseLeave={e => e.currentTarget.style.boxShadow = `0 0 20px ${clanColor}44, inset 0 1px 0 rgba(255,255,255,0.08)`}
                   >
                     <CheckCircle2 size={14} />
-                    CONFIRM SELECTION
+                    {isAutoDrafting ? 'AUTO-CONFIRMING...' : 'CONFIRM SELECTION'}
+                    {isAutoDrafting && (
+                      <motion.div
+                        style={{
+                          position: 'absolute',
+                          bottom: 0,
+                          left: 0,
+                          height: 3,
+                          background: '#22C55E',
+                        }}
+                        initial={{ width: '100%' }}
+                        animate={{ width: '0%' }}
+                        transition={{ duration: 2.0, ease: 'linear' }}
+                      />
+                    )}
                   </button>
                   <button
                     onClick={onRespin}
