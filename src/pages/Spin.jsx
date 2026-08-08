@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Clock, Shield } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
@@ -219,6 +219,7 @@ export default function Spin() {
                 targetPlayerIndex={targetIndex}
                 onSpinComplete={() => {}}
                 onSpin={handleSpin}
+                isShuffling={isShuffling}
               />
             )}
           </div>
@@ -328,6 +329,114 @@ export default function Spin() {
               </div>
             </div>
           </div>
+
+          {/* Live Groups Card */}
+          <div style={{
+            background: 'var(--surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 3,
+            padding: '20px 24px',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            maxHeight: 'calc(100vh - 280px)',
+            overflow: 'hidden'
+          }}>
+            <div className="absolute bottom-0 left-0 w-3 h-3" style={{ borderBottom: '2px solid #DC2626', borderLeft: '2px solid #DC2626' }} />
+            <div className="absolute bottom-0 right-0 w-3 h-3" style={{ borderBottom: '2px solid #DC2626', borderRight: '2px solid #DC2626' }} />
+
+            <div className="font-display font-bold text-white mb-1" style={{ fontSize: '0.72rem', letterSpacing: '0.1em' }}>
+              LIVE GROUPS
+            </div>
+            <div className="font-display mb-4" style={{ fontSize: '0.46rem', color: 'var(--text-dim)', letterSpacing: '0.14em' }}>
+              SEQUENTIAL GROUP ALLOCATION
+            </div>
+
+            {/* Scrollable Groups List */}
+            <div style={{ flex: 1, overflowY: 'auto', paddingRight: 4 }} className="custom-scroll">
+              <div className="flex flex-col gap-4">
+                {groups.map((g, idx) => {
+                  const currentGroupIdx = Math.floor(selectionHistory.length / teamsPerGroup);
+                  const isActive = idx === currentGroupIdx;
+                  return (
+                    <div
+                      key={g.name}
+                      style={{
+                        background: isActive ? 'rgba(220,38,38,0.02)' : 'rgba(255,255,255,0.01)',
+                        border: isActive ? '1px solid rgba(220,38,38,0.45)' : '1px solid var(--border-subtle)',
+                        boxShadow: isActive ? '0 0 16px rgba(220,38,38,0.08)' : 'none',
+                        borderRadius: 2,
+                        padding: '10px 12px',
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-display font-bold text-white" style={{ fontSize: '0.62rem', letterSpacing: '0.08em' }}>
+                            {g.name}
+                          </span>
+                          {isActive && (
+                            <span className="font-display font-black text-red-500 animate-pulse" style={{ fontSize: '0.46rem', letterSpacing: '0.08em' }}>
+                              ◉ ACTIVE
+                            </span>
+                          )}
+                        </div>
+                        <span className="label-tag" style={{ fontSize: '0.44rem', color: 'var(--text-dim)' }}>
+                          {g.teams.length} / {teamsPerGroup} TEAMS
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        {Array.from({ length: teamsPerGroup }).map((_, slotIdx) => {
+                          const team = g.teams[slotIdx];
+                          if (team) {
+                            const color = CLAN_COLORS[team.clan] || '#DC2626';
+                            return (
+                              <motion.div
+                                key={team.id}
+                                initial={{ opacity: 0, x: -4 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                className="flex items-center justify-between px-3 py-1.5"
+                                style={{
+                                  background: `${color}0c`,
+                                  border: `1px solid ${color}22`,
+                                  borderRadius: 2
+                                }}
+                              >
+                                <span className="font-body font-bold text-white" style={{ fontSize: '0.75rem' }}>
+                                  {team.team}
+                                </span>
+                                <span className="font-display" style={{ fontSize: '0.48rem', color }}>
+                                  {team.clan.toUpperCase()}
+                                </span>
+                              </motion.div>
+                            );
+                          } else {
+                            return (
+                              <div
+                                key={`empty-${slotIdx}`}
+                                className="flex items-center justify-center py-1.5"
+                                style={{
+                                  background: 'transparent',
+                                  border: '1px dashed rgba(255,255,255,0.03)',
+                                  borderRadius: 2
+                                }}
+                              >
+                                <span className="font-display" style={{ fontSize: '0.46rem', color: 'var(--text-dim)', opacity: isActive ? 0.45 : 0.25, letterSpacing: '0.08em' }}>
+                                  [ SLOT {slotIdx + 1} TBD ]
+                                </span>
+                              </div>
+                            );
+                          }
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -401,7 +510,7 @@ function DraftResults({ history }) {
                   <td style={{ padding: '10px 16px' }}>
                     <span className="font-display font-bold"
                       style={{ fontSize: '0.65rem', color: '#DC2626' }}>
-                      #{String(item.id).padStart(3, '0')}
+                      #{String(item.draftNumber).padStart(3, '0')}
                     </span>
                   </td>
                   {/* ROUND */}
