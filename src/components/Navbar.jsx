@@ -1,11 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Users, Disc3, Settings } from 'lucide-react';
+import { Users, Disc3, Settings, Trophy } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 
 const NAV_ITEMS = [
   { to: '/players', label: 'Teams', icon: Users },
   { to: '/spin', label: 'Spin Wheel', icon: Disc3 },
+  { to: '/results', label: 'Groups', icon: Trophy },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 

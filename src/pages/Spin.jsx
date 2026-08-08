@@ -16,11 +16,10 @@ export default function Spin() {
     isSpinning, spinState, pendingWinner, rules,
     startSpin, confirmSelection, respin,
     selectionHistory, shuffleTeams,
+    numGroups, teamsPerGroup, updateGroupConfig,
   } = useTournament();
 
   const [targetIndex, setTargetIndex] = useState(null);
-  const [numGroups, setNumGroups] = useState(4);
-  const [teamsPerGroup, setTeamsPerGroup] = useState(8);
 
   const [collisionText, setCollisionText] = useState('');
   const [isAutoRespinning, setIsAutoRespinning] = useState(false);
@@ -321,7 +320,7 @@ export default function Spin() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => setNumGroups(prev => Math.max(2, prev - 1))}
+                    onClick={() => updateGroupConfig(Math.max(2, numGroups - 1), teamsPerGroup)}
                     style={{
                       width: 24, height: 24, background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                       color: 'white', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -333,7 +332,7 @@ export default function Spin() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setNumGroups(prev => Math.min(8, prev + 1))}
+                    onClick={() => updateGroupConfig(Math.min(8, numGroups + 1), teamsPerGroup)}
                     style={{
                       width: 24, height: 24, background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                       color: 'white', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -351,7 +350,7 @@ export default function Spin() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => setTeamsPerGroup(prev => Math.max(2, prev - 1))}
+                    onClick={() => updateGroupConfig(numGroups, Math.max(2, teamsPerGroup - 1))}
                     style={{
                       width: 24, height: 24, background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                       color: 'white', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -363,7 +362,7 @@ export default function Spin() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setTeamsPerGroup(prev => Math.min(16, prev + 1))}
+                    onClick={() => updateGroupConfig(numGroups, Math.min(16, teamsPerGroup + 1))}
                     style={{
                       width: 24, height: 24, background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                       color: 'white', borderRadius: 2, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',

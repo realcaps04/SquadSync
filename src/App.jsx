@@ -7,7 +7,7 @@ import Navbar from './components/Navbar';
 import TournamentStatus from './components/TournamentStatus';
 import Players from './pages/Players';
 import Spin from './pages/Spin';
-
+import GroupsResults from './pages/GroupsResults';
 import Settings from './pages/Settings';
 
 function AppRoutes() {
@@ -18,6 +18,7 @@ function AppRoutes() {
         <Route path="/"         element={<Navigate to="/spin" replace />} />
         <Route path="/players"  element={<Players />} />
         <Route path="/spin"     element={<Spin />} />
+        <Route path="/results"  element={<GroupsResults />} />
 
         <Route path="/settings" element={<Settings />} />
         <Route path="*"         element={<Navigate to="/spin" replace />} />

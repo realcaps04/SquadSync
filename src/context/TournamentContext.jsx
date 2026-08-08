@@ -20,6 +20,8 @@ const initialState = {
   rules: { ...DEFAULT_RULES },
   spinConfig: { ...SPIN_CONFIG },
   tournament: { ...TOURNAMENT },
+  numGroups: 4,
+  teamsPerGroup: 8,
 };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -140,6 +142,14 @@ function tournamentReducer(state, action) {
         players: PLAYERS.map(p => ({ ...p, selected: false, excluded: false })),
       };
 
+    case 'UPDATE_GROUP_CONFIG': {
+      return {
+        ...state,
+        numGroups: action.payload.numGroups,
+        teamsPerGroup: action.payload.teamsPerGroup,
+      };
+    }
+
     default:
       return state;
   }
@@ -251,6 +261,10 @@ export function TournamentProvider({ children }) {
     dispatch({ type: 'SHUFFLE_TEAMS' });
   }, []);
 
+  const updateGroupConfig = useCallback((numGroups, teamsPerGroup) => {
+    dispatch({ type: 'UPDATE_GROUP_CONFIG', payload: { numGroups, teamsPerGroup } });
+  }, []);
+
   // Derived values
   const availablePlayers = state.players.filter(p => !p.selected && !p.excluded);
   const totalPlayers = state.players.length;
@@ -269,6 +283,7 @@ export function TournamentProvider({ children }) {
     addTeam,
     deleteTeam,
     shuffleTeams,
+    updateGroupConfig,
   };
 
   return (
